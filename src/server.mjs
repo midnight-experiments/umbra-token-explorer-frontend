@@ -101,7 +101,7 @@ export async function createExplorerServer(config, { log = console } = {}) {
 
   function forward(req, res, network, search) {
     const api = config.apis[network];
-    const target = new URL(`${api}/token-metadata-api/v1/tokens`);
+    const target = new URL(`${api}/token-metadata/tokens`);
     target.search = search; // the selector, passed on as it came: the API checks it
     const request = target.protocol === "https:" ? httpsRequest : httpRequest;
     // Nothing of the visitor's request is passed on (no cookies, no headers): only the selector.
@@ -126,7 +126,7 @@ export async function createExplorerServer(config, { log = console } = {}) {
 
   // One token's answer from the indexer, for the image route: the token, or null.
   async function readToken(network, search) {
-    const res = await fetch(`${config.apis[network]}/token-metadata-api/v1/tokens${search}`, {
+    const res = await fetch(`${config.apis[network]}/token-metadata/tokens${search}`, {
       headers: { accept: "application/json" },
       signal: AbortSignal.timeout(config.upstreamTimeoutMs),
     });

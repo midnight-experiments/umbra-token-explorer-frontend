@@ -19,7 +19,7 @@ is shown directly from its host and marked unverified.
 browser ──► this server ──► UmbraDB token-metadata API (one per network)
             │  /                    the page (public/)
             │  /api/config          which networks this server has an indexer for
-            │  /api/<net>/tokens    forwarded to <NET>_API/token-metadata-api/v1/tokens
+            │  /api/<net>/tokens    forwarded to <NET>_API/token-metadata/tokens
             │  /api/<net>/image     one token's image, fetched from its host and checked against its hash
             └  /healthz             liveness
 ```
@@ -41,7 +41,8 @@ JavaScript with no build step.
 
 ## Run it
 
-Node.js 22 or newer.
+Node.js 22 or newer, and for each network an UmbraDB on `main` at `07fe26334` or later. The explorer reads
+`/token-metadata/tokens`, which an older UmbraDB answers with 404.
 
 ```sh
 npm start
