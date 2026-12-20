@@ -104,7 +104,7 @@ test("forwards the selector, and only the answer headers the page reads", async 
   const res = await fetch(`${base}/api/preprod/tokens?contract=0x${"ab".repeat(32)}&limit=2`, { headers: { cookie: "session=secret", authorization: "Bearer x" } });
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { items: [], nextCursor: null });
-  assert.equal(seen[0].url, `/token-metadata-api/v1/tokens?contract=0x${"ab".repeat(32)}&limit=2`);
+  assert.equal(seen[0].url, `/token-metadata/tokens?contract=0x${"ab".repeat(32)}&limit=2`);
   assert.equal(seen[0].headers.cookie, undefined);
   assert.equal(seen[0].headers.authorization, undefined);
   assert.equal(res.headers.get("x-umbra-height"), "42");
