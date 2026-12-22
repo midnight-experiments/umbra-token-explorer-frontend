@@ -6,8 +6,9 @@ as an [UmbraDB](https://github.com/midnightntwrk/umbradb) indexer reports them, 
 
 For each token it shows the name, symbol, kind (shielded, unshielded or contract token), color, contract and the
 block of its last update; a row opens to show every published field, whether the MIP considers it usable, and the
-block it was written in. Tokens of one contract that publish the same symbol are shown together, as MIP-0018 asks.
-You can search by contract address (optionally with a domain separator and kind) or by up to 100 colors.
+block it was written in. The last updated tokens come first. Tokens of one contract that publish the same symbol are
+shown together, as MIP-0018 asks. You can search by contract address (optionally with a domain separator and kind) or
+by up to 100 colors.
 
 Token images with a published `image_sha256` are checked twice: this server fetches the image (https only), and
 serves it only when its hash matches, and the page hashes it again before showing it. An image with no published hash
