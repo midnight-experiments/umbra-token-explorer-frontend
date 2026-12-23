@@ -77,9 +77,13 @@ function fieldValue(f) {
   if (f.value.text !== undefined) return el("bdi", {}, f.value.text);
   return el("span", { class: "mono" }, f.value.hex);
 }
-function lastUpdate(t) {
-  return t.fields.reduce((m, f) => (BigInt(f.updatedAt.height) > m ? BigInt(f.updatedAt.height) : m), 0n);
+/** Orders two positions on the chain (a field's `updatedAt`), the newest first. */
+function newestFirst(x, y) {
+  const a = BigInt(x.height), b = BigInt(y.height);
+  return a !== b ? (a < b ? 1 : -1) : y.txIndex - x.txIndex || y.eventIndex - x.eventIndex;
 }
+/** Where the newest field of `tokens` was set: the block, transaction and event they were last updated in. */
+const lastUpdate = (tokens) => tokens.flatMap((t) => t.fields.map((f) => f.updatedAt)).sort(newestFirst)[0];
 
 /** Puts an image in a row's image cell; the table shows its image column once any image has loaded. */
 function showImage(avatar, src, onError) {
@@ -208,7 +212,8 @@ const blockLink = (height) => outLink(`${explorer()}/blocks/${height}`, group3(S
 
 /**
  * The API's tokens as rows: tokens of one contract in one symbol group (the API's `group`) share a row; a token with no
- * group has its own. A group never spans contracts, so the key is the contract and the group's symbol bytes.
+ * group has its own. A group never spans contracts, so the key is the contract and the group's symbol bytes. The last
+ * updated row comes first, as in the API's list of every token.
  */
 function groupsOf(tokens) {
   const groups = new Map();
@@ -216,14 +221,11 @@ function groupsOf(tokens) {
     const key = t.group ? `${t.contractAddress}/g/${t.group.symbol.hex}` : `${t.contractAddress}/t/${t.domainSep}/${t.kind}`;
     groups.set(key, [...(groups.get(key) ?? []), t]);
   }
-  const symbolOf = (members) => members[0].common.symbol;
   return [...groups.values()]
     .map((members) => members.sort((x, y) => (x.domainSep < y.domainSep ? -1 : x.domainSep > y.domainSep ? 1 : x.kind - y.kind)))
-    .sort((x, y) => {
-      const a = symbolOf(x), b = symbolOf(y);
-      if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1;
-      return a.localeCompare(b) || (x[0].contractAddress < y[0].contractAddress ? -1 : 1);
-    });
+    .map((members) => ({ members, updated: lastUpdate(members) }))
+    .sort((x, y) => newestFirst(x.updated, y.updated))
+    .map(({ members }) => members);
 }
 
 /** One member token in the expanded row: its kind, its identity and its fields. */
@@ -286,7 +288,6 @@ function groupRows(members) {
   const withImage = members.find((t) => t.common.image);
   const avatar = el("div", { class: "avatar" }); // empty unless a published image's hash checks out
   const imageLine = withImage ? el("span") : null;
-  const updated = members.reduce((m, t) => (lastUpdate(t) > m ? lastUpdate(t) : m), 0n);
 
   const row = el("tr", { class: "token", "aria-expanded": "false", tabindex: "0" },
     el("td", { class: "chev" }, el("span", {}, "›")),
@@ -299,7 +300,7 @@ function groupRows(members) {
     el("td", { class: "c-kind" }, groupTag(members)),
     el("td", { class: "c-color", "data-label": "Color" }, colorCell(members)),
     el("td", { class: "c-contract", "data-label": "Contract" }, contractLink(first.contractAddress)),
-    el("td", { class: "c-updated", "data-label": "Updated" }, blockLink(updated)),
+    el("td", { class: "c-updated", "data-label": "Updated" }, blockLink(lastUpdate(members).height)),
   );
   const detail = el("tr", { class: "detail", hidden: "" }, el("td", { colspan: COLUMNS },
     el("div", { class: "detailwrap" }, members.map((t) => memberDetail(t, t === withImage ? imageLine : null)))));
